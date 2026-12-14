@@ -60,6 +60,11 @@ $SETTINGS_SECTIONS = [
         ['key' => 'password', 'label' => 'SMTP Password'],
         ['key' => 'fromEmail', 'label' => 'From Email Address'],
     ]],
+    'customCode' => ['label' => 'Custom Code', 'fields' => [
+        ['key' => 'headerCode', 'label' => 'Header Code (before </head> — meta tags, verification tags, CSS)', 'type' => 'code'],
+        ['key' => 'bodyCode', 'label' => 'Body Code (right after <body> — e.g. GTM noscript tag)', 'type' => 'code'],
+        ['key' => 'footerCode', 'label' => 'Footer Code (before </body> — tracking scripts, chat widgets)', 'type' => 'code'],
+    ]],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_verify()) {
@@ -106,7 +111,12 @@ require __DIR__ . '/../../Views/admin_shell_open.php';
 <div class="flex flex-col gap-6">
   <?php foreach ($SETTINGS_SECTIONS as $key => $section): $values = $settingsMap[$key] ?? []; ?>
     <div class="rounded-2xl border border-black/5 bg-white p-6">
-      <h2 class="mb-4 font-display text-lg text-brand-ink"><?= e($section['label']) ?></h2>
+      <h2 class="mb-1 font-display text-lg text-brand-ink"><?= e($section['label']) ?></h2>
+      <?php if ($key === 'customCode'): ?>
+        <p class="mb-4 text-xs text-black/50">Pasted here exactly as-is on every storefront page — no sandboxing. Only paste code from sources you trust (analytics tags, pixels, chat widgets).</p>
+      <?php else: ?>
+        <div class="mb-4"></div>
+      <?php endif; ?>
       <form action="<?= e(base_url('/admin/settings')) ?>" method="post" class="flex flex-col gap-4">
         <?= csrf_field() ?>
         <input type="hidden" name="setting_key" value="<?= e($key) ?>">
@@ -115,9 +125,11 @@ require __DIR__ . '/../../Views/admin_shell_open.php';
             $type = $field['type'] ?? 'text';
             $val = $values[$field['key']] ?? '';
           ?>
-            <label class="flex flex-col gap-1.5 <?= $type === 'textarea' ? 'sm:col-span-2' : '' ?>">
+            <label class="flex flex-col gap-1.5 <?= in_array($type, ['textarea', 'code'], true) ? 'sm:col-span-2' : '' ?>">
               <span class="text-xs font-medium uppercase tracking-wide text-brand-secondary"><?= e($field['label']) ?></span>
-              <?php if ($type === 'textarea'): ?>
+              <?php if ($type === 'code'): ?>
+                <textarea name="field[<?= e($field['key']) ?>]" rows="6" spellcheck="false" placeholder="<!-- HTML, <script> or <style> -->" class="input-field font-mono text-xs"><?= e((string) $val) ?></textarea>
+              <?php elseif ($type === 'textarea'): ?>
                 <textarea name="field[<?= e($field['key']) ?>]" rows="2" class="input-field"><?= e((string) $val) ?></textarea>
               <?php elseif ($type === 'checkbox'): ?>
                 <input type="checkbox" name="field[<?= e($field['key']) ?>]" <?= $val ? 'checked' : '' ?> class="h-5 w-5 accent-brand-primary">

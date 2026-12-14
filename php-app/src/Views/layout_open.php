@@ -1,6 +1,7 @@
 <?php
 $general = get_setting('general', []);
 $seo = get_setting('seo', []);
+$customCode = get_setting('customCode', []);
 $siteName = $general['siteName'] ?? 'CORIUM';
 $defaultTitle = $seo['defaultMetaTitle'] ?? ($siteName . ' | Premium Genuine Leather Bags');
 $defaultDesc = $seo['defaultMetaDesc'] ?? 'Shop premium full-grain leather bags, backpacks, wallets and accessories.';
@@ -49,8 +50,10 @@ $organizationJsonLd = [
 <?php if (!empty($jsonLd)): foreach ((array) $jsonLd as $block): ?>
 <script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach; endif; ?>
+<?= $customCode['headerCode'] ?? '' ?>
 </head>
 <body class="min-h-full flex flex-col bg-brand-cream">
+<?= $customCode['bodyCode'] ?? '' ?>
 <?php
 $flashes = flash_get();
 require __DIR__ . '/partials/announcement.php';
